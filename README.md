@@ -1,39 +1,55 @@
-# ljudanteckning-gui (skeleton)
+# ljudanteckning-gui
+
+A Rust GUI for **ljudanteckning** — GPU-parallel media transcription (Whisper) that turns audio + video into searchable text and subtitles.
 
 <p align="center">
   <img src="docs/screenshots/ljudanteckning-gui.png" alt="ljudanteckning-gui screenshot" width="900">
 </p>
 
+## What it is
 
-Rust GUI skeleton for the **ljudanteckning** CLI (Python).  
-Goals: queue many files, run the CLI, stream logs/progress, show GPU telemetry.
+This repo contains the **GUI** (Rust) side of the project:
 
-## Quick start
+- Queue multiple files/folders
+- Track progress per file + per stage (scan → chunk → transcribe → export)
+- Optional GPU telemetry (NVML)
+
+## Status
+
+Actively evolving prototype. Workspace layout:
+
+- `crates/core` — shared types, settings (INI), job planning
+- `crates/backend` — job runner, scanning, progress/events
+- `crates/gui` — eframe/egui UI
+
+## Requirements
+
+- Rust toolchain (stable)
+- FFmpeg (`ffmpeg` + `ffprobe`) in `PATH`
+
+### Optional (recommended)
+
+- NVIDIA GPU + driver (`nvidia-smi` works)
+- NVML telemetry (enable feature flag)
+
+## Build & run
+
+### GUI (no GPU info)
 
 ```bash
 cargo run -p ljudanteckning-gui
 ```
 
-Enable NVML telemetry panel (recommended on NVIDIA systems):
+### GUI with GPU info (NVML telemetry)
 
 ```bash
 cargo run -p ljudanteckning-gui --features nvml
 ```
 
-## What this skeleton includes
+### Config
 
-- Egui app with:
-  - file/folder picker
-  - queue (many files)
-  - start / cancel
-  - streaming stdout/stderr log view
-  - optional NVML GPU panel (feature `nvml`)
-- Backend module that spawns `ljudanteckning` as an external process per file
-- INI config helper (read/write) shared in `ljudanteckning-core`
+A sample config is provided:
 
-## Next obvious upgrades
-
-- Emit machine-readable JSON events from the Python CLI and parse them here
-- Per-chunk progress bars and ETA
-- Persistent history (SQLite) + "re-run failed"
-- Better discovery rules + subtitle detection
+```bash
+cp --update=none ljudanteckning.example.ini ljudanteckning.ini
+```
