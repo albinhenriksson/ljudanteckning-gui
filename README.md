@@ -1,5 +1,10 @@
 # ljudanteckning-gui (skeleton)
 
+<p align="center">
+  <img src="docs/screenshots/ljudanteckning-gui.png" alt="ljudanteckning-gui screenshot" width="900">
+</p>
+
+
 Rust GUI skeleton for the **ljudanteckning** CLI (Python).  
 Goals: queue many files, run the CLI, stream logs/progress, show GPU telemetry.
 
