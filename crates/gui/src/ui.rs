@@ -73,11 +73,16 @@ impl App {
         while let Ok(ev) = self.rx.try_recv() {
             match ev {
                 JobEvent::Status { id, status } => {
+                    let ended =
+                        matches!(status, JobStatus::Done | JobStatus::Failed | JobStatus::Canceled);
                     if let Some(j) = self.jobs.get_mut(&id) {
                         j.status = status;
+                        if ended {
+                            j.stage = None;
+                        }
                     }
                     self.push_log(format!("[job {id:?}] status -> {status:?}"));
-                    if matches!(status, JobStatus::Done | JobStatus::Failed | JobStatus::Canceled) {
+                    if ended {
                         self.running = None;
                     }
                 }
@@ -161,9 +166,10 @@ impl App {
     }
 
     fn cancel_running(&mut self) {
-        if let Some(h) = self.running.take() {
-            let _ = h.cancel();
-            self.push_log("Canceled running job.");
+        // `running` is cleared when the process is gone, so the next job waits for that.
+        if let Some(h) = &self.running {
+            h.cancel();
+            self.push_log("Canceling the running job...");
         }
     }
 
